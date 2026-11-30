@@ -1,0 +1,34 @@
+\section{Technology choices}
+
+Before building, ready-made solutions were evaluated, above all Amazon Bedrock Managed Knowledge Base, then Glean and Onyx. They are built to retrieve relevant information, and some index structured fields too, such as story points in Jira. But a search returns the most relevant results, not every matching record, so totals and joins across departments still need queries to each source; and they give little control over freshness and permissions. The choice is therefore to build what makes the platform specific to the company (the knowledge model, the links between departments, the queries across them, the permission rules and the gateway) and to buy the rest: text extraction, embeddings, reranking and language models. The parts that are built must justify their cost, so the next step is to try those products on the two use cases. The cost is the engineering effort and the months needed to reach the same coverage.
+
+For each component, the choice, why it was made and the main alternatives rejected:
+
+\begin{itemize}
+  \item \textbf{Connectors: Python on AWS Fargate.} The hard parts are permissions and change detection, and generic data loading tools do not handle them. Rejected: AWS Lambda, because a function stops after 15 minutes, while a first load or a reconciliation of a large source lasts hours, and the sources' rate limits make connectors wait for long periods; a connector vendor, whose permissions would have to be checked source by source.
+  \item \textbf{Orchestrator: AWS Step Functions and EventBridge Scheduler.} Long, stateful jobs, such as loads lasting weeks, resume after a failure and retry, with nothing to run. Rejected: Amazon Managed Workflows for Apache Airflow, built for scheduled batch pipelines rather than jobs driven by events, and with an environment always running; AWS Batch, suited to finite jobs but not to events, and it would still need an orchestrator on top.
+  \item \textbf{Raw copies: versioned Amazon S3, in the European region.} Cheap and durable: it is the base from which everything is rebuilt. Rejected: keeping the raw copies in the database, where storage costs more and every backup would carry them; Amazon EFS, a shared file system that costs more and adds nothing for files that are written once and read rarely.
+  \item \textbf{Change bus: Amazon SNS and SQS.} Managed and suited to the expected volumes. Replay comes from the raw copies, and versions make strict ordering unnecessary. Rejected: Kafka, whose replay and ordering are already covered elsewhere, at an operating cost that is not justified.
+  \item \textbf{Processing: containers on Fargate, Textract for PDFs and scans.} Stateless workers that scale on their own; models run on Bedrock, so no GPUs are needed, and documents stay in the account. Rejected: Kubernetes, too much for the team; Lambda, because of its time and memory limits; external parsing services, because documents would leave the account.
+  \item \textbf{Personal data: Amazon Bedrock Guardrails.} Managed, supports Italian, English, French, German and Spanish, and accepts patterns for local identifiers. Rejected: Amazon Comprehend, English and Spanish only.
+  \item \textbf{Models: Cohere Embed Multilingual and Cohere Rerank on Bedrock; Claude only where rules are not enough.} Content and questions come in several languages, reranking is the largest single gain in precision, and data stays in the account. Rejected: self-hosted open models, which need GPUs to run; enriching everything with a language model, more expensive and with more generated content.
+  \item \textbf{Knowledge store: Aurora PostgreSQL with pgvector and full-text search.} One database for content, graph, business data, permissions and catalog: permission filters are joins on current data, an item changes in one transaction, and there is one system to run. The graph is modest and questions take one or two hops. Rejected: Amazon OpenSearch Service, with better keyword ranking and vector search at large scale, but a distributed system and a second store to keep consistent; a data warehouse, which does not exist and would be a project of its own; Neptune and Neo4j, for deep traversals that are not needed.
+  \item \textbf{Central policies: Amazon Verified Permissions, in Cedar.} Rules on sensitivity, purpose and region are written in a language that can be reviewed and tested, with no service to run. Rejected: OpenFGA and SpiceDB, another copy of the permissions; OPA, to be run in-house.
+  \item \textbf{Gateway: Python with FastAPI and the MCP library, on Fargate.} MCP for agents and HTTP for everything else, with a single path for permissions and audit. Rejected: direct access to the stores, with no control point; an ``AI gateway'' that does not know the company's permissions.
+  \item \textbf{Observability: CloudWatch with Bedrock invocation logging, audit on S3 with object lock.} Managed and in the European region, and the audit cannot be modified. Rejected: X-Ray or OpenTelemetry tracing, more than this scale needs; hosted Langfuse or LangSmith, more to run or content outside the account.
+\end{itemize}
+
+\subsection{How the database scales}
+
+At the expected load PostgreSQL handles search, graph and business queries well, and one database is simpler to run than several. It scales in steps, each taken only when a measurement asks for it:
+
+\begin{enumerate}
+  \item larger instances, tuned indexes and connection pooling, which at about 50 requests per second should last a long time;
+  \item read replicas (Aurora supports up to 15), with separate endpoints for agent searches, business queries and loading;
+  \item partitions of the largest tables, by source, domain or period;
+  \item finally, only for the workload that has hit a measured limit, a specialized engine behind the same interface: OpenSearch for search, a warehouse for heavy analytics.
+\end{enumerate}
+
+Read replicas add read capacity but do not scale writes, and partitions are not shards. Writes are not the expected bottleneck: tens of thousands of changes a day.
+
+The volume grows with the connectors. The first sources are expected to produce a few million passages, well within what PostgreSQL handles, and the hundred million estimated in the long run would arrive only after many connectors are built and long histories are indexed. With 1,024 dimensions, ten million passages take about 41~GB of vectors and a hundred million about 410~GB, before indexes; half-precision vectors, smaller embeddings and embeddings only for current content reduce this. Around ten million passages, a benchmark on real data with permission filters shows whether PostgreSQL keeps up or search should move to OpenSearch. That move concerns search only, behind the same gateway, and it can be decided with real numbers instead of an estimate.

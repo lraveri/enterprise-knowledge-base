@@ -1,0 +1,22 @@
+id: SF-001
+title: Enterprise knowledge base for AI agents
+status: done
+decisions:
+  poc_use_case: hr-policy-chatbot
+  poc_language: python
+  llm_provider: aws-bedrock
+  aws_profile: sandbox
+  aws_region: eu-central-1
+  poc_storage: postgresql-pgvector-docker-compose
+  production_storage: aurora-postgresql-single-store
+  production_scale: mid-sized-global-company
+workflow:
+  requirements: done
+  assumptions: done
+  system_design: done
+  poc_spec: done
+  task_planning: done
+  implementation: done
+  testing: done
+  ai_sdlc_writeup: done
+  report: done

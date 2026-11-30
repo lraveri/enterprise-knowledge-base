@@ -1,0 +1,628 @@
+[
+  {
+    "email": "giulia.rossi@example.com",
+    "name": "Giulia Rossi",
+    "country": "IT",
+    "employment_type": "employee",
+    "department": "engineering",
+    "groups": [
+      "all-employees",
+      "engineering"
+    ],
+    "active": true
+  },
+  {
+    "email": "marco.bianchi@example.com",
+    "name": "Marco Bianchi",
+    "country": "IT",
+    "employment_type": "employee",
+    "department": "people",
+    "groups": [
+      "all-employees",
+      "people",
+      "people-team"
+    ],
+    "active": true
+  },
+  {
+    "email": "luca.ferri@example.com",
+    "name": "Luca Ferri",
+    "country": "IT",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales"
+    ],
+    "active": false
+  },
+  {
+    "email": "lucia.fernandez@example.com",
+    "name": "Lucía Fernández",
+    "country": "ES",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "emma.tremblay@example.com",
+    "name": "Emma Tremblay",
+    "country": "CA",
+    "employment_type": "employee",
+    "department": "product",
+    "groups": [
+      "all-employees",
+      "product"
+    ],
+    "active": true
+  },
+  {
+    "email": "noah.smith@example.com",
+    "name": "Noah Smith",
+    "country": "US",
+    "employment_type": "employee",
+    "department": "finance",
+    "groups": [
+      "all-employees",
+      "finance",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "olivia.johnson@example.com",
+    "name": "Olivia Johnson",
+    "country": "US",
+    "employment_type": "contractor",
+    "department": "engineering",
+    "groups": [
+      "contractors",
+      "engineering"
+    ],
+    "active": true
+  },
+  {
+    "email": "davide.marino@example.com",
+    "name": "Davide Marino",
+    "country": "IT",
+    "employment_type": "employee",
+    "department": "marketing",
+    "groups": [
+      "all-employees",
+      "marketing",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "chiara.fontana@example.com",
+    "name": "Chiara Fontana",
+    "country": "IT",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales"
+    ],
+    "active": true
+  },
+  {
+    "email": "alessandro.greco@example.com",
+    "name": "Alessandro Greco",
+    "country": "IT",
+    "employment_type": "employee",
+    "department": "engineering",
+    "groups": [
+      "all-employees",
+      "engineering",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "elena.conti@example.com",
+    "name": "Elena Conti",
+    "country": "IT",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "alessandro.rinaldi@example.com",
+    "name": "Alessandro Rinaldi",
+    "country": "IT",
+    "employment_type": "contractor",
+    "department": "sales",
+    "groups": [
+      "contractors",
+      "sales"
+    ],
+    "active": true
+  },
+  {
+    "email": "alessandro.marino@example.com",
+    "name": "Alessandro Marino",
+    "country": "IT",
+    "employment_type": "employee",
+    "department": "engineering",
+    "groups": [
+      "all-employees",
+      "engineering",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "sara.marino@example.com",
+    "name": "Sara Marino",
+    "country": "IT",
+    "employment_type": "contractor",
+    "department": "marketing",
+    "groups": [
+      "contractors",
+      "marketing"
+    ],
+    "active": true
+  },
+  {
+    "email": "matteo.fontana@example.com",
+    "name": "Matteo Fontana",
+    "country": "IT",
+    "employment_type": "contractor",
+    "department": "customer-success",
+    "groups": [
+      "contractors",
+      "customer-success"
+    ],
+    "active": true
+  },
+  {
+    "email": "chiara.conti@example.com",
+    "name": "Chiara Conti",
+    "country": "IT",
+    "employment_type": "employee",
+    "department": "marketing",
+    "groups": [
+      "all-employees",
+      "marketing"
+    ],
+    "active": true
+  },
+  {
+    "email": "elena.fontana@example.com",
+    "name": "Elena Fontana",
+    "country": "IT",
+    "employment_type": "employee",
+    "department": "product",
+    "groups": [
+      "all-employees",
+      "product"
+    ],
+    "active": true
+  },
+  {
+    "email": "sara.gallo@example.com",
+    "name": "Sara Gallo",
+    "country": "IT",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales"
+    ],
+    "active": true
+  },
+  {
+    "email": "carmen.romero@example.com",
+    "name": "Carmen Romero",
+    "country": "ES",
+    "employment_type": "employee",
+    "department": "customer-success",
+    "groups": [
+      "all-employees",
+      "customer-success"
+    ],
+    "active": true
+  },
+  {
+    "email": "ana.romero@example.com",
+    "name": "Ana Romero",
+    "country": "ES",
+    "employment_type": "employee",
+    "department": "marketing",
+    "groups": [
+      "all-employees",
+      "marketing",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "sergio.lopez@example.com",
+    "name": "Sergio López",
+    "country": "ES",
+    "employment_type": "employee",
+    "department": "finance",
+    "groups": [
+      "all-employees",
+      "finance",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "sergio.garcia@example.com",
+    "name": "Sergio García",
+    "country": "ES",
+    "employment_type": "employee",
+    "department": "marketing",
+    "groups": [
+      "all-employees",
+      "marketing",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "laura.navarro@example.com",
+    "name": "Laura Navarro",
+    "country": "ES",
+    "employment_type": "employee",
+    "department": "marketing",
+    "groups": [
+      "all-employees",
+      "marketing"
+    ],
+    "active": true
+  },
+  {
+    "email": "ana.martinez@example.com",
+    "name": "Ana Martínez",
+    "country": "ES",
+    "employment_type": "employee",
+    "department": "finance",
+    "groups": [
+      "all-employees",
+      "finance"
+    ],
+    "active": true
+  },
+  {
+    "email": "carmen.garcia@example.com",
+    "name": "Carmen García",
+    "country": "ES",
+    "employment_type": "employee",
+    "department": "marketing",
+    "groups": [
+      "all-employees",
+      "marketing"
+    ],
+    "active": true
+  },
+  {
+    "email": "sergio.navarro@example.com",
+    "name": "Sergio Navarro",
+    "country": "ES",
+    "employment_type": "contractor",
+    "department": "finance",
+    "groups": [
+      "contractors",
+      "finance"
+    ],
+    "active": true
+  },
+  {
+    "email": "laura.lopez@example.com",
+    "name": "Laura López",
+    "country": "ES",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales"
+    ],
+    "active": true
+  },
+  {
+    "email": "diego.lopez@example.com",
+    "name": "Diego López",
+    "country": "ES",
+    "employment_type": "employee",
+    "department": "finance",
+    "groups": [
+      "all-employees",
+      "finance"
+    ],
+    "active": true
+  },
+  {
+    "email": "carmen.lopez@example.com",
+    "name": "Carmen López",
+    "country": "ES",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales"
+    ],
+    "active": true
+  },
+  {
+    "email": "nathan.leblanc@example.com",
+    "name": "Nathan Leblanc",
+    "country": "CA",
+    "employment_type": "employee",
+    "department": "customer-success",
+    "groups": [
+      "all-employees",
+      "customer-success"
+    ],
+    "active": true
+  },
+  {
+    "email": "nathan.wilson@example.com",
+    "name": "Nathan Wilson",
+    "country": "CA",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "sophie.roy@example.com",
+    "name": "Sophie Roy",
+    "country": "CA",
+    "employment_type": "employee",
+    "department": "product",
+    "groups": [
+      "all-employees",
+      "product"
+    ],
+    "active": true
+  },
+  {
+    "email": "gabriel.roy@example.com",
+    "name": "Gabriel Roy",
+    "country": "CA",
+    "employment_type": "contractor",
+    "department": "marketing",
+    "groups": [
+      "contractors",
+      "marketing"
+    ],
+    "active": true
+  },
+  {
+    "email": "maya.martin@example.com",
+    "name": "Maya Martin",
+    "country": "CA",
+    "employment_type": "employee",
+    "department": "marketing",
+    "groups": [
+      "all-employees",
+      "marketing"
+    ],
+    "active": true
+  },
+  {
+    "email": "liam.taylor@example.com",
+    "name": "Liam Taylor",
+    "country": "CA",
+    "employment_type": "employee",
+    "department": "customer-success",
+    "groups": [
+      "all-employees",
+      "customer-success"
+    ],
+    "active": true
+  },
+  {
+    "email": "nathan.bouchard@example.com",
+    "name": "Nathan Bouchard",
+    "country": "CA",
+    "employment_type": "employee",
+    "department": "customer-success",
+    "groups": [
+      "all-employees",
+      "customer-success",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "nathan.roy@example.com",
+    "name": "Nathan Roy",
+    "country": "CA",
+    "employment_type": "employee",
+    "department": "finance",
+    "groups": [
+      "all-employees",
+      "finance"
+    ],
+    "active": true
+  },
+  {
+    "email": "ethan.gagnon@example.com",
+    "name": "Ethan Gagnon",
+    "country": "CA",
+    "employment_type": "employee",
+    "department": "engineering",
+    "groups": [
+      "all-employees",
+      "engineering",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "maya.roy@example.com",
+    "name": "Maya Roy",
+    "country": "CA",
+    "employment_type": "contractor",
+    "department": "sales",
+    "groups": [
+      "contractors",
+      "sales"
+    ],
+    "active": true
+  },
+  {
+    "email": "nathan.cote@example.com",
+    "name": "Nathan Côté",
+    "country": "CA",
+    "employment_type": "employee",
+    "department": "marketing",
+    "groups": [
+      "all-employees",
+      "marketing"
+    ],
+    "active": true
+  },
+  {
+    "email": "harper.walker@example.com",
+    "name": "Harper Walker",
+    "country": "US",
+    "employment_type": "contractor",
+    "department": "finance",
+    "groups": [
+      "contractors",
+      "finance"
+    ],
+    "active": true
+  },
+  {
+    "email": "ella.walker@example.com",
+    "name": "Ella Walker",
+    "country": "US",
+    "employment_type": "employee",
+    "department": "engineering",
+    "groups": [
+      "all-employees",
+      "engineering",
+      "managers"
+    ],
+    "active": true
+  },
+  {
+    "email": "harper.moore@example.com",
+    "name": "Harper Moore",
+    "country": "US",
+    "employment_type": "employee",
+    "department": "marketing",
+    "groups": [
+      "all-employees",
+      "marketing"
+    ],
+    "active": true
+  },
+  {
+    "email": "james.garcia@example.com",
+    "name": "James Garcia",
+    "country": "US",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales"
+    ],
+    "active": true
+  },
+  {
+    "email": "james.moore@example.com",
+    "name": "James Moore",
+    "country": "US",
+    "employment_type": "employee",
+    "department": "customer-success",
+    "groups": [
+      "all-employees",
+      "customer-success"
+    ],
+    "active": true
+  },
+  {
+    "email": "lucas.clark@example.com",
+    "name": "Lucas Clark",
+    "country": "US",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales"
+    ],
+    "active": true
+  },
+  {
+    "email": "harper.garcia@example.com",
+    "name": "Harper Garcia",
+    "country": "US",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales"
+    ],
+    "active": true
+  },
+  {
+    "email": "mia.lewis@example.com",
+    "name": "Mia Lewis",
+    "country": "US",
+    "employment_type": "employee",
+    "department": "marketing",
+    "groups": [
+      "all-employees",
+      "marketing"
+    ],
+    "active": true
+  },
+  {
+    "email": "ella.clark@example.com",
+    "name": "Ella Clark",
+    "country": "US",
+    "employment_type": "employee",
+    "department": "product",
+    "groups": [
+      "all-employees",
+      "product"
+    ],
+    "active": true
+  },
+  {
+    "email": "ella.moore@example.com",
+    "name": "Ella Moore",
+    "country": "US",
+    "employment_type": "employee",
+    "department": "product",
+    "groups": [
+      "all-employees",
+      "product"
+    ],
+    "active": true
+  },
+  {
+    "email": "harper.davis@example.com",
+    "name": "Harper Davis",
+    "country": "US",
+    "employment_type": "employee",
+    "department": "sales",
+    "groups": [
+      "all-employees",
+      "sales"
+    ],
+    "active": true
+  }
+]

@@ -1,0 +1,37 @@
+\section{Risks}
+
+Every risk has a mitigation, and no mitigation removes it entirely.
+
+\begin{longtable}{@{}L{0.32\textwidth}L{0.09\textwidth}L{0.51\textwidth}@{}}
+  \toprule
+  Risk & Prob. & Mitigation \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  A source's permissions cannot be copied faithfully & High & Fidelity declared per source, checks at the source, leak tests \\
+  \addlinespace
+  Over-shared content becomes findable & High & Visible only to the owner until confirmed, reports to owners \\
+  \addlinespace
+  Hidden instructions in a document manipulate an agent & Medium & Content separated and flagged, read-only tools \\
+  \addlinespace
+  Personal data in free text not all found & High & Index of mentions of people, legal review \\
+  \addlinespace
+  Unreliable source notifications & High & Reconciliation and monitoring of what slips through \\
+  \addlinespace
+  A wrong answer looks like a mass deletion & Medium & 10\% threshold with owner confirmation \\
+  \addlinespace
+  Metadata badly extracted by an LLM & Medium & Source metadata first, thresholds, review \\
+  \addlinespace
+  First load lasting weeks & High & Separate lanes, main sources first \\
+  \addlinespace
+  Embeddings more expensive than expected or model retired & Medium & Recomputation on changes only, parallel rebuild from the stored text \\
+  \addlinespace
+  PostgreSQL too slow on filtered search at a hundred million passages & Medium & Benchmarks before growing, half-precision vectors, partitions, read replicas, one interface per kind of knowledge so a workload can move out \\
+  \addlinespace
+  Business figures that do not match the departments' own & Medium & Measures owned by data stewards, versioned and checked against source reports \\
+  \addlinespace
+  Data stewards with no time for evaluation & High & Small sets, simple tools, agreed commitment \\
+\end{longtable}
+
+The largest uncertainty is the first one. A source whose permissions cannot be copied can only be queried live or left out, and this changes what agents can know. Before connecting each source, permission fidelity, available notifications and rate limits must therefore be checked. The legal team must also be involved early, a budget set for the models, and the availability of the models in the European region confirmed.

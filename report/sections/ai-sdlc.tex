@@ -1,0 +1,72 @@
+\section{AI-assisted development}
+
+The whole project was built with Claude Code\footnote{Claude Code 2.1.330 in the Claude desktop app 6.28899.6 for macOS. Claude Code's built-in instructions and tools change between versions and between the desktop app and the command line.}, with the author as reviewer and decision maker. Planning used Claude Opus 5.5 with high reasoning effort, implementation Claude Opus 5.5 with medium effort, and refinement Claude Sonnet 5.5 with high effort.
+
+\subsection{The agent's working environment}
+
+Everything that shapes the agent's behavior lives in the repository, so every new session, or anyone who clones it, works with the same rules.
+
+\begin{description}
+  \item[\texttt{AGENTS.md}] Read at the start of every session. It describes the repository layout, points to the SDD workflow and the coding standards, and sets the conventions.
+  \item[\texttt{CODING\_STANDARDS.md}] The rules for Python code. They bind people and agents alike, both the one that writes the code and the one that reviews it.
+  \item[Skills] Packaged instructions that the agent loads when a task needs them, listed below.
+\end{description}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.3\textwidth}X@{}}
+  \toprule
+  Skill & Used for \\
+  \midrule
+  \texttt{sdd} (the author's) & The spec-driven workflow described below \\
+  \texttt{latex} (the author's) & Structure and build of this document \\
+  \texttt{adversarial-reviewer} & Hostile review of a change from several reviewer perspectives \\
+  \texttt{thermo-nuclear-code-\allowbreak quality-review} & Code review focused on structure and maintainability \\
+  \texttt{ponytail} & Writing code without the usual AI bloat: the smallest change that solves the task \\
+  \texttt{unslop} & Plain writing, without the usual signs of generated text \\
+  \texttt{drawio} & Generating diagrams, such as the architecture one \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+The last five are skills the author uses routinely when programming with AI.
+
+\subsection{Spec-driven development}
+
+The whole method was spec-driven development, run by the \texttt{sdd} skill. It was written for this project, starting from a skill the author uses in other projects. Each phase produces a document, and the next phase starts only after the author has reviewed and approved it.
+
+\begin{enumerate}
+  \item \textbf{Requirement:} what is given, kept apart from what is still open.
+  \item \textbf{Assumptions:} an answer to every open point, for production and, separately, for the proof of concept.
+  \item \textbf{System design:} the production system, with the rejected alternatives for every choice.
+  \item \textbf{Proof of concept spec:} scope, behavior and acceptance criteria.
+  \item \textbf{Tasks:} each linked to the acceptance criteria it covers, together with the tests the agent has to write.
+  \item \textbf{Implementation:} one task at a time: tests first, then code, then the full suite and the progress log.
+  \item \textbf{Testing and review:} every acceptance criterion shown by a test or by a recorded run.
+\end{enumerate}
+
+Phases 1 to 5, that is planning, were carried out with Claude Opus 5.5 at high reasoning effort, implementation with Claude Opus 5.5 at medium effort. The final refinement was carried out with Claude Sonnet 5.5 at high effort. Implementation went one task at a time, updating the progress log after each task and recording there, with the reason, every deviation from the spec.
+
+\subsection{Reviews}
+
+Three kinds of review were applied, two of them by an agent other than the one that had done the work, so that it would not judge its own output.
+
+\begin{itemize}
+  \item \textbf{Human review} after every phase, before approval.
+  \item \textbf{Adversarial review} after every SDD phase, by another agent, to find weak points before they reached the next document.
+  \item \textbf{Code review} after every implementation task, by another agent, and a final review of the whole codebase. Every review had the specs and \texttt{CODING\_STANDARDS.md} as context.
+\end{itemize}
+
+\subsection{Usage}
+
+Token usage was collected with Claude Code's telemetry exported to Amazon CloudWatch\footnote{\url{https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/coding-agents-insights.html}}.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}X r r r r@{}}
+  \toprule
+  Model & Input & Output & Cache read & Cache write \\
+  \midrule
+  Claude Opus 5.5 & 48,734 & 782,260 & 202,633,637 & 1,970,862 \\
+  Claude Sonnet 5.5 & 63,689 & 345,102 & 109,662,625 & 1,717,128 \\
+  \bottomrule
+\end{tabularx}
+\end{center}

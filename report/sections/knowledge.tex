@@ -1,0 +1,34 @@
+\section{Knowledge representation}
+
+\subsection{A common model for content}
+
+Whatever the source, every piece of content is converted into the same structure: origin (identifier, link, owner, version), description (type, title, language, whether it is the reference copy), protection (sensitivity, region, who can read it), applicability (countries, contracts, validity dates, superseded document), freshness, and text split into its original sections.
+
+Three choices matter more than the others:
+
+\begin{itemize}
+  \item \textbf{sections are kept}, so chunks follow the structure and citations point to a section;
+  \item \textbf{applicability and supersession} make it possible to find the rule that is valid for \emph{this} employee today. If the source does not provide them, a language model extracts them, and doubtful values go to the data steward;
+  \item \textbf{the reference copy is flagged}, and the other copies rank lower or are excluded.
+\end{itemize}
+
+Chunks are about 300--800 tokens, split first along the structure and then by size. Each one starts with its context, for example ``Parental leave, Italy, Duration'', carries the document's permissions and applicability, and records the model that produced its embedding.
+
+\subsection{The graph across departments}
+
+The graph holds a small shared model: people, teams and departments; policies and who they apply to; customers, deals, features and products; epics and issues; documents that mention all of these. Four rules keep it reliable.
+
+\begin{enumerate}
+  \item \textbf{Explicit links first}, meaning identifiers already present in the data, such as a ticket key in a CRM field.
+  \item \textbf{A language model fills the gaps} only above a confidence threshold, recording how it created the link. Doubtful links wait for review and are not presented as facts.
+  \item \textbf{Different meanings stay separate.} If Sales and Finance define ``customer'' differently, both are kept, linked to the shared concept with the differences written down.
+  \item \textbf{The graph holds structure, not figures.} Amounts and story points live in the business data tables, under the same identifiers, so one query goes from a feature to the deals that ask for it and to their value.
+\end{enumerate}
+
+The graph is stored and kept aligned. Following identifiers in the sources at every question was rejected: a link is often recorded on one side only, and each hop would query a different source with its own delays and limits. A single schema imposed on every department was rejected because it is hard to agree on, and silent merges produce wrong answers given with confidence.
+
+\subsection{Business data}
+
+We assume there is no data warehouse. Connectors therefore copy the records and daily aggregates that agents need (deals, feature requests, issues with their story points, headcount by team) into typed tables. Not everything: high-volume events such as ad impressions stay in their source, and only their daily totals are copied. Each row keeps its origin, its synchronization time and the permissions of the record it comes from.
+
+Figures are exposed as named measures and typed queries, and the database adds up every row the caller may see, enforced by row-level security. The result is exact and complete, which a ranked search result is not. Agents cannot write free SQL, which would be more flexible but could give wrong figures and reach unauthorized data. Storing the data does not decide who defines a measure: each one is owned by the department's data steward, versioned with its query and checked against the source's own reports. If a warehouse is built later, its official measures can be added as an optional tool behind the same gateway.

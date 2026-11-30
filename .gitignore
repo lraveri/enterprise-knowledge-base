@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.env
+.DS_Store
+
+private/
+
+report/build/
+report/output/
+report/header.local.tex
+
+tmp/

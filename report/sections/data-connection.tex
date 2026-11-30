@@ -1,0 +1,26 @@
+\section{Data connection}
+
+\subsection{One contract for every source}
+
+Every connector exposes the same operations: read changes, download an item, read its permissions, list all items, list identities, and declare its capabilities (whether it announces changes and deletions, how faithful its permissions are, what its rate limits are). Differences between sources stop at the connector. Each connector registers in the catalog the expected data structure, the owner and the maximum delay, and a record that does not match it is set aside instead of entering the index.
+
+\subsection{Detecting changes}
+
+A connector combines two mechanisms:
+
+\begin{itemize}
+  \item \textbf{notifications}, for example webhooks, the fastest way;
+  \item \textbf{periodic polling}, for sources without notifications and to recover missed ones.
+\end{itemize}
+
+A notification is a hint, not the truth: it only triggers a fresh read of the item, because notifications can be incomplete or out of order. On top of this, a \textbf{reconciliation} periodically compares the full list of the source with what the system knows, daily by default and hourly for critical sources. For sources that do not announce deletions it is the only reliable way to find them.
+
+\subsection{First load and identity}
+
+The first load of a source can take weeks because of rate limits. History and current changes therefore travel on two separate lanes, so history never slows down today's changes. Connectors are stateless: the orchestrator keeps positions and progress, and after a failure work resumes from where it stopped.
+
+Each connector maps the source's identities to those of the identity provider, by email or a shared identifier. An unmapped identity gets no access. A permission change is an event of its own and does not require reprocessing the document.
+
+\subsection{Which connectors first}
+
+A team of 4--6 people cannot build and maintain 30--60 connectors. It starts with the 8--10 most important or most sensitive: document platform, wiki, CRM, HR, ticketing and identity provider. The other sources, until they have a connector, are queried live with the user's credentials or left out. Buying connectors from a vendor was rejected: it adds an external service, and its permission export would have to be checked source by source.

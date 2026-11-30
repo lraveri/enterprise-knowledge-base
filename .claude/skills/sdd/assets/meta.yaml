@@ -1,0 +1,12 @@
+id: XX-001
+title: <project title>
+status: in_progress
+decisions: {}
+workflow:
+  requirements: todo
+  assumptions: todo
+  system_design: todo
+  spec: todo
+  task_planning: todo
+  implementation: todo
+  testing: todo

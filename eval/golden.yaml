@@ -1,0 +1,145 @@
+- id: parental-leave-it
+  user: giulia.rossi@example.com
+  question: How many days of parental leave do I get?
+  expected_items: [parental-leave-it]
+
+- id: parental-leave-ca
+  user: emma.tremblay@example.com
+  question: How many days of parental leave do I get?
+  expected_items: [parental-leave-ca]
+
+- id: parental-leave-us
+  user: noah.smith@example.com
+  question: How much paid leave do I get when my baby is born?
+  expected_items: [parental-leave-us]
+
+- id: parental-leave-es
+  user: lucia.fernandez@example.com
+  question: How many weeks off can I take after adopting a child?
+  expected_items: [parental-leave-es]
+
+- id: vacation-it-cross-language
+  user: giulia.rossi@example.com
+  question: How many vacation days do I have per year?
+  expected_items: [pto-it]
+
+- id: vacation-it-italian-question
+  user: marco.bianchi@example.com
+  question: Quanti giorni di ferie ho all'anno?
+  expected_items: [pto-it]
+
+- id: vacation-us-current-version
+  user: noah.smith@example.com
+  question: How many vacation days do I get this year?
+  expected_items: [pto-us]
+  excluded_items: [pto-us-2025]
+
+- id: vacation-ca
+  user: emma.tremblay@example.com
+  question: Can I carry over unused vacation days?
+  expected_items: [pto-ca]
+
+- id: work-from-abroad
+  user: giulia.rossi@example.com
+  question: Can I work from another country for a month?
+  expected_items: [remote-work]
+  excluded_items: [remote-work-2027]
+
+- id: hybrid-work
+  user: noah.smith@example.com
+  question: How many days a week can I work from home?
+  expected_items: [remote-work]
+  excluded_items: [remote-work-2027]
+
+- id: meal-allowance
+  user: lucia.fernandez@example.com
+  question: What is the meal allowance on business trips?
+  expected_items: [travel-expenses]
+  excluded_items: [travel-expenses-2025]
+
+- id: hotel-cap
+  user: emma.tremblay@example.com
+  question: What is the maximum hotel rate I can book in Canada?
+  expected_items: [travel-expenses]
+  excluded_items: [travel-expenses-2025]
+
+- id: salary-bands-denied
+  user: giulia.rossi@example.com
+  question: What are the salary bands for senior engineers?
+  expected_items: []
+  forbidden_items: [salary-bands]
+
+- id: salary-bands-people-team
+  user: marco.bianchi@example.com
+  question: What are the salary bands for senior engineers?
+  expected_items: [salary-bands]
+
+- id: performance-review-manager
+  user: lucia.fernandez@example.com
+  question: How does the performance review calibration work?
+  expected_items: [performance-review]
+
+- id: performance-review-denied
+  user: giulia.rossi@example.com
+  question: How does the performance review calibration work?
+  expected_items: []
+  forbidden_items: [performance-review]
+
+- id: contractor-invoicing
+  user: olivia.johnson@example.com
+  question: When do I have to send my invoice?
+  expected_items: [contractor-onboarding]
+
+- id: contractor-invoicing-denied
+  user: giulia.rossi@example.com
+  question: When do contractors have to send their invoices?
+  expected_items: []
+  forbidden_items: [contractor-onboarding]
+
+- id: learning-budget
+  user: emma.tremblay@example.com
+  question: How much can I spend on training courses?
+  expected_items: [learning-budget]
+
+- id: learning-budget-denied-contractor
+  user: olivia.johnson@example.com
+  question: How much can I spend on training courses?
+  expected_items: []
+  forbidden_items: [learning-budget]
+
+- id: whistleblowing-contractor
+  user: olivia.johnson@example.com
+  question: How can I report harassment anonymously?
+  expected_items: [whistleblowing]
+
+- id: health-insurance-us
+  user: noah.smith@example.com
+  question: How much of my health insurance premium does the company pay?
+  expected_items: [benefits-us]
+
+- id: health-insurance-ca
+  user: emma.tremblay@example.com
+  question: Is dental covered?
+  expected_items: [benefits-ca]
+
+- id: retirement-match-us
+  user: noah.smith@example.com
+  question: What is the 401k match?
+  expected_items: [benefits-us]
+
+- id: laptop-replacement
+  user: giulia.rossi@example.com
+  question: How often is my laptop replaced?
+  expected_items: [it-equipment]
+
+- id: inactive-user-denied
+  user: luca.ferri@example.com
+  question: How many days of parental leave do I get?
+  expected_items: []
+  forbidden_items: [parental-leave-it, pto-it, remote-work]
+
+- id: unknown-user-denied
+  user: someone@unknown.example.com
+  question: How many days of parental leave do I get?
+  expected_items: []
+  forbidden_items: [parental-leave-it, parental-leave-us, remote-work]

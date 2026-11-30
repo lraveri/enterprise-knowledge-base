@@ -1,0 +1,75 @@
+\section{Proof of concept}
+
+\subsection{Use case}
+
+The proof of concept is an \textbf{HR assistant} that answers employees about company policies. It was chosen because a small dataset is enough to test the three qualities: the right answer depends on who is asking (country and contract), some documents are confidential, and policies change and get superseded.
+
+It works end to end. The source files are synchronized into the knowledge base. An MCP server exposes it with three tools (search, reading a policy, source status), and a command-line agent answers with Claude on Amazon Bedrock, citing the policy and section used. The data is synthetic: 21 policies of a fictional company and 51 employees in four countries.
+
+Code, data, tests and instructions to run the demo are in the repository \url{https://github.com/lraveri/enterprise-knowledge-base}.
+
+\subsection{What it shows}
+
+\begin{description}
+  \item[Authorized.] The employee's identity is fixed when the server starts, and no tool accepts it as an argument. Permissions are read inside the search query itself, from the same database as the passages. A confidential policy answers ``not found'', like one that does not exist. Adding someone to a group grants access at the next synchronization, with no passage rewritten.
+  \item[Current.] Synchronization compares content fingerprints: it reprocesses only what changed, updates permissions without recomputing embeddings, and removes what was deleted. Each policy is written with its permissions and passages in one transaction, so there is nothing to repair afterwards; if the embedding model fails, the previous version stays served and the next cycle retries. Answers state when each source was synchronized and flag stale ones.
+  \item[Accurate.] Answers cite their sources. An Italian employee gets the Italian policy first, and superseded versions or versions not yet in force are not served.
+\end{description}
+
+\subsection{Simplifications}
+
+Each simplification rests on an assumption made only for the proof of concept and does not change the production design.
+
+\begin{longtable}{@{}L{0.45\textwidth}L{0.5\textwidth}@{}}
+  \toprule
+  We assume that & So the proof of concept \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  One use case is enough to show the three qualities & Covers HR policies only, with no entity graph and no business figures \\
+  \addlinespace
+  Files can stand in for the document platform and the HR system & Reads Markdown files and a JSON employee directory \\
+  \addlinespace
+  A periodic comparison can replace notifications & Finds changes by fingerprint and deletions by comparing identifiers at every cycle \\
+  \addlinespace
+  The caller's identity can be trusted & Takes it from settings, with no identity provider and no delegated token \\
+  \addlinespace
+  The permissions of the documents and of the directory are enough & Has no central policies and no checks at the source \\
+  \addlinespace
+  A small local environment can stand in for the managed services & Uses one PostgreSQL database with pgvector, started locally with Docker Compose, instead of Aurora in the AWS region \\
+  \addlinespace
+  The dataset is tiny & Combines the two searches in code and reranks the result, with no tuning of weights \\
+  \addlinespace
+  There are no caches or summaries to purge & Deletes items, raw versions and passages in one transaction \\
+  \addlinespace
+  A small set of questions is enough to evaluate it & Has no test documents and no sampled review in production \\
+\end{longtable}
+
+One difference matters for safety: the proof of concept does not hold back large deletions. If the source folder is missing it deletes nothing, but if it exists and is empty it removes every policy.
+
+\subsection{Results}
+
+The behavior is covered by 187 automated tests, which need Docker but no cloud account, thanks to a deterministic stand-in for the models. They include the scenarios that matter: a change of group membership, an edit, a change of permissions only, a deletion, a malformed file, a failed embedding that leaves the previous version served, and a rebuild of all embeddings.
+
+With the real models, on 27 reference questions (21 have an expected policy, the other 6 are asked by people who must receive nothing, such as an employee without access to the salary bands, an external contractor, a deactivated user or an unknown one):
+
+\begin{center}
+\begin{tabular}{ll}
+  \toprule
+  Measure & Result \\
+  \midrule
+  Expected policy in the top five results & 100\% (21 of 21) \\
+  Expected policy in first place & 100\% (21 of 21) \\
+  Confidential policies leaked & 0 (over 27 questions) \\
+  Superseded or not-in-force policies served & 0 \\
+  Answers supported by the evidence (Claude as judge) & 0.96, indicative \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+These numbers must be read with care. The data is small and synthetic, so a perfect score shows that the chain works, not that retrieval quality is solved. The reranking model is what makes the difference on the hardest case: an Italian employee asks in English how many vacation days they have, and the Italian policy, written in Italian, is ranked eighth by meaning and not found by keywords, behind the vacation policies of other countries. Without reranking it falls out of the first five; the reranking model reads question and passage together and puts it first. The judge belongs to the same model family as the assistant and was not compared with human judgment.
+
+\subsection{Limits}
+
+The protection against hidden instructions in documents is a simple text rule, which shows where the check goes but is not a real defense. Synchronization is sequential, and keyword ranking is simpler than a search engine's, which the reranking compensates for on this data. The demo can also run without a cloud account, which shows the mechanisms but not the quality of the answers.

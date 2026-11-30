@@ -1,0 +1,43 @@
+\section{Assumptions}
+
+The problem gives no numbers and no technical constraints. What follows are assumptions, used to size the design, and not facts.
+
+\subsection{Company, data and platform}
+
+\begin{itemize}
+  \item A company of 1,500--2,500 employees, with offices in the European Union, Italy included, and in North America.
+  \item Between 8 and 12 departments that own data, across 30--60 systems, mostly SaaS. The exact products are unknown, so the design does not depend on a vendor.
+  \item Between 2 and 10 million documents, pages, tickets and files. Each day 0.5--2\% of the content changes, and migrations or reorganizations can produce millions of events in a short time.
+  \item AWS as the main cloud, with models used through Amazon Bedrock. A central identity provider such as Okta or Entra ID. No data warehouse: business figures live in the operational systems.
+  \item Sources with APIs readable by a service account, permissions included. Their rate limits are the main constraint, above all during the first load.
+  \item A platform team of 4--6 engineers with strong AWS experience.
+\end{itemize}
+
+\subsection{What ``current'' means}
+
+Current does not mean real time. It means a maximum delay for each type of change, so that freshness is paid for only where it matters.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{0.5\textwidth}X@{}}
+  \toprule
+  Change in a source & Visible to agents within \\
+  \midrule
+  Permission revoked & 5 minutes, or checked live for sensitive data \\
+  Content changed, the source sends notifications & 15 minutes in 95\% of cases \\
+  Content changed, the source has to be polled & 1 hour \\
+  Content deleted without notification & 24 hours \\
+  Legal request to erase personal data & 24 hours, derived copies included \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+The delay is never hidden: every answer states when each source was last synchronized. If a source changes its structure, new fields are absorbed automatically. An incompatible change sets the affected records aside, keeps serving the last valid version marked as stale, and alerts the owner.
+
+\subsection{Access, privacy and use}
+
+\begin{itemize}
+  \item An agent acts on behalf of the person who invokes it, or with its own narrowly scoped service account. What it can read is the intersection of what the source allows, what the central policy allows and the agent's purpose. The knowledge base can only narrow access, never widen it.
+  \item The system is deployed in a single European AWS region, Frankfurt, and all data is kept there, North American data included. The personal data of European employees therefore stays in the European Union by construction. We assume that North American laws allow employee and customer data to be kept in Europe under contractual safeguards: if a law or a contract forbids it, a second region is added for that data. Deleting something in a source removes everything derived from it. Data sent to the models is not used to train them.
+  \item Content (policies, pages, documents, tickets) is copied and prepared for search. The business records and aggregates that agents need (deals, story points, headcount) are copied into tables and queried with SQL, because document search cannot add up values. Sources whose permissions cannot be copied faithfully are queried live.
+  \item Agents only read, and connect through MCP or HTTP. Search answers within 1.5 seconds in 95\% of cases, with 99.9\% availability and a peak of about 50 requests per second. The difficulty lies in freshness and permissions, not in traffic.
+\end{itemize}

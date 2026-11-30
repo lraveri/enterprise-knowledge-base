@@ -1,0 +1,118 @@
+== 1. Start from an empty knowledge base and sync the sources
+database schema is up to date
+knowledge base reset
+directory  ok          seen=51 added=51 updated=0 deleted=0 reembedded=0 metadata_updates=0
+policies   ok          seen=21 added=21 updated=0 deleted=0 reembedded=21 metadata_updates=0
+cycle finished in 9.0s
+
+== 2. Giulia (Italy, engineering) asks about parental leave
+Italy's parental leave policy applies to you. It gives different amounts depending on your role as a carer:
+
+- **Primary carer:** 22 weeks. Corvina tops up the statutory INPS allowance so you get 100% of your base salary for all 22 weeks [policies:policy:parental-leave-it §Primary carer leave].
+- **Secondary carer:** 6 weeks at 100% of base salary. You must take them within 12 months of the birth or placement. The 6 weeks include the statutory paternity days [policies:policy:parental-leave-it §Secondary carer leave].
+
+To request leave, submit it in the HR portal at least 8 weeks before the expected start date. Attach the medical certificate or adoption documents [policies:policy:parental-leave-it §How to request].
+
+The policy sources are up to date.
+
+I also found policies for Spain and Canada. They don't apply to you, so I left them out.
+
+Sources:
+- [policies:policy:parental-leave-it §Secondary carer leave] Parental leave — Italy (synced 2026-11-30T09:49:43.941647Z)
+- [policies:policy:parental-leave-it §Primary carer leave] Parental leave — Italy (synced 2026-11-30T09:49:43.941647Z)
+- [policies:policy:parental-leave-it §How to request] Parental leave — Italy (synced 2026-11-30T09:49:43.941647Z)
+
+== 3. Emma (Canada) asks the same question and gets the Canadian policy
+Your applicable policy is the Canada one, so this answer uses it.
+
+- **Birth parents:** You can take up to 15 weeks of maternity leave, followed by parental leave. The combined total is up to 18 months under the extended EI option. [policies:policy:parental-leave-ca §Maternity and parental leave]
+- **Company top-up:** Corvina tops up EI benefits to 95% of base salary. The top-up lasts for the first 18 weeks of leave for the primary carer and the first 8 weeks for the secondary carer. [policies:policy:parental-leave-ca §Company top-up]
+- **How to request:** Tell your manager and the People team at least 4 weeks before the leave starts. You also need to apply for EI. [policies:policy:parental-leave-ca §How to request]
+
+The evidence doesn't give a separate number of parental leave weeks for non-birth parents. It only gives the top-up periods above. The Spain and US policies also came up, but they don't apply to you, so I left them out.
+
+Sources:
+- [policies:policy:parental-leave-ca §Maternity and parental leave] Parental leave — Canada (synced 2026-11-30T09:49:43.941647Z)
+- [policies:policy:parental-leave-ca §Company top-up] Parental leave — Canada (synced 2026-11-30T09:49:43.941647Z)
+- [policies:policy:parental-leave-ca §How to request] Parental leave — Canada (synced 2026-11-30T09:49:43.941647Z)
+
+== 4. Giulia asks about salary bands, which only the People team can read
+I couldn't find the salary bands for senior engineers in the policies you can access. The search returned only unrelated policies: learning budget, travel expenses, benefits and parental leave. None of them mention salary bands or compensation levels. Please ask HR or Compensation directly.
+
+Sources: none
+
+== 5. Giulia joins the People team in the directory; the next sync grants access (no re-embedding)
+directory  ok          seen=51 added=0 updated=1 deleted=0 reembedded=0 metadata_updates=0
+policies   ok          seen=21 added=0 updated=0 deleted=0 reembedded=0 metadata_updates=0
+cycle finished in 0.2s
+Senior Software Engineer (level L4) salary bands by country [policies:policy:salary-bands §Engineering bands]:
+
+- **Italy:** EUR 55,000–72,000
+- **Spain:** EUR 52,000–68,000
+- **Canada:** CAD 125,000–155,000
+- **United States:** USD 150,000–190,000
+
+New hires are placed below the band midpoint unless the department head and the People team approve otherwise [policies:policy:salary-bands §Positioning in band].
+
+The policy says it is restricted to the People team. Managers receive band information for their own reports during compensation reviews [policies:policy:salary-bands §Confidentiality]. Please treat these figures as confidential.
+
+Sources:
+- [policies:policy:salary-bands §Engineering bands] Salary bands and compensation guidelines (synced 2026-11-30T09:50:07.475292Z)
+- [policies:policy:salary-bands §Positioning in band] Salary bands and compensation guidelines (synced 2026-11-30T09:50:07.475292Z)
+- [policies:policy:salary-bands §Confidentiality] Salary bands and compensation guidelines (synced 2026-11-30T09:50:07.475292Z)
+
+== 6. The remote work policy is edited (30 -> 40 days abroad); only that policy is re-embedded
+directory  ok          seen=51 added=0 updated=0 deleted=0 reembedded=0 metadata_updates=0
+policies   ok          seen=21 added=0 updated=1 deleted=0 reembedded=1 metadata_updates=0
+cycle finished in 1.6s
+You can work from abroad for up to 40 working days per calendar year. [policies:policy:remote-work §Working from abroad]
+
+- Your manager must approve each period. The People team must also check tax and immigration rules at least 3 weeks before you travel. [policies:policy:remote-work §Working from abroad]
+- You can't work from abroad during your probation period. You can never work from a country under international sanctions. [policies:policy:remote-work §Countries not allowed]
+
+Sources:
+- [policies:policy:remote-work §Working from abroad] Remote work and working from abroad (synced 2026-11-30T09:50:19.166969Z)
+- [policies:policy:remote-work §Countries not allowed] Remote work and working from abroad (synced 2026-11-30T09:50:19.166969Z)
+
+== 7. Emma (product) cannot read the managers' review procedure; the policy's ACL is widened (metadata update only)
+I couldn't find anything on performance review calibration in the policies you can access. My searches only returned the whistleblowing policy and the learning budget policy. Neither covers performance reviews or calibration.
+
+For details, ask HR or your manager. The calibration policy may also exist but not be visible to you.
+
+Sources: none
+directory  ok          seen=51 added=0 updated=0 deleted=0 reembedded=0 metadata_updates=0
+policies   ok          seen=21 added=0 updated=1 deleted=0 reembedded=0 metadata_updates=1
+cycle finished in 0.2s
+Calibration works like this, based on the performance review policy:
+
+- Managers submit their ratings first. Department heads then run calibration sessions. [policies:policy:performance-review §Calibration]
+- Ratings are final only after calibration. [policies:policy:performance-review §Calibration]
+
+Managers rate on a 4-point scale: below expectations, meets expectations, exceeds expectations, or outstanding. [policies:policy:performance-review §Rating scale] Reviews run twice a year, in January and July. [policies:policy:performance-review §Cycle]
+
+I couldn't find more detail in the policies you can access. That includes the format of the sessions, any rating distribution targets, and whether employees are told about changes.
+
+Sources:
+- [policies:policy:performance-review §Calibration] Performance review procedure for managers (synced 2026-11-30T09:50:36.658485Z)
+- [policies:policy:performance-review §Rating scale] Performance review procedure for managers (synced 2026-11-30T09:50:36.658485Z)
+- [policies:policy:performance-review §Cycle] Performance review procedure for managers (synced 2026-11-30T09:50:36.658485Z)
+
+== 8. The remote work policy is deleted in the source; the next sync removes it everywhere
+directory  ok          seen=51 added=0 updated=0 deleted=0 reembedded=0 metadata_updates=0
+policies   ok          seen=20 added=0 updated=0 deleted=1 reembedded=0 metadata_updates=0
+cycle finished in 0.2s
+I couldn't find an answer to this in the policies you can access. My searches returned no policy on working from abroad or remote work, so I can't tell you how many days are allowed. The results were about business travel expenses, paid time off, parental leave and IT equipment, and none of them covers it.
+
+I'd suggest asking HR or your manager directly. Working abroad can also have tax and legal implications, so it's worth confirming before you travel.
+
+Sources: none
+
+== 9. Source freshness
+directory  fresh  last_completed=2026-11-30 09:50:45.844292+00:00 items=51 errors=0
+policies   fresh  last_completed=2026-11-30 09:50:45.855972+00:00 items=20 errors=0
+chunks: 68
+
+== 10. Restore: sync again from the original sources
+directory  ok          seen=51 added=0 updated=1 deleted=0 reembedded=0 metadata_updates=0
+policies   ok          seen=21 added=1 updated=1 deleted=0 reembedded=1 metadata_updates=1
+cycle finished in 1.5s

@@ -1,0 +1,30 @@
+\section{Quality and monitoring}
+
+The goal is to know, before every release and at any moment in production, three things: agents see only what their users may see, knowledge is current and complete, and answers are correct and supported by the sources. The third is the hard one, because a wrong answer from a language model is still a successful response: no error is raised and no alert fires.
+
+\subsection{Before every release}
+
+Some properties must always hold: no user sees what they may not see, a deleted item disappears from results, citations and stored versions, and an agent never sees more than its user. They are checked by deterministic tests in continuous integration, next to the unit tests, and a single failure blocks the release.
+
+Answers are not deterministic, so their quality is measured against thresholds instead of being asserted. This is \textbf{offline evaluation} on a \textbf{golden dataset}: reference questions per department and language, maintained by the data stewards, each with the expected items, the facts the answer must contain, and who may or may not see it.
+
+\begin{itemize}
+  \item \textbf{Retrieval metrics}: recall@k and nDCG measure whether the expected items are among the top results. They need no model, so they run on every change.
+  \item \textbf{LLM-as-a-judge}: a language model scores the correctness of each answer and its faithfulness to the evidence. Its verdicts are first calibrated against human labels.
+  \item \textbf{Trajectory evaluation}: whether the agent picks the right tools and finishes in a reasonable number of calls.
+\end{itemize}
+
+Each evaluation runs several times and reports mean and spread. Model and prompt versions are pinned, and a new model version is treated as a release. Any change to parsing, chunking, embeddings, ranking, prompts or model goes through \textbf{regression testing} on a parallel copy of production, and is promoted only if no metric gets worse beyond its tolerance.
+
+\subsection{In production}
+
+\begin{itemize}
+  \item \textbf{Tracing with a request identifier.} The gateway writes the identifier to structured logs at every step: authorization, retrieval with item identifiers, versions and scores, prompt version, tool calls. Bedrock model invocation logging sends model, tokens and the same identifier, passed in \texttt{requestMetadata}, to CloudWatch, so one CloudWatch Logs Insights query rebuilds a whole request. Logs keep identifiers, never content: CloudWatch cannot delete a single entry, so content there would survive deletions, and anyone reading the logs would see every department's data. Since prompts and item versions are kept, the prompt of any request can be rebuilt. During an incident, full logging can be turned on for a short time, with approval. Rejected: logging full content with a short retention, which breaks deletion and authorization; OpenTelemetry tracing, which adds infrastructure that this scale does not need.
+  \item \textbf{Online evaluation.} The same LLM-as-a-judge scores a sample of real traffic, off the request path. The sample is privacy-filtered, stratified by department and source, and oversamples suspicious cases: empty answers, low retrieval scores, a question rephrased right after. With no expected answer it measures faithfulness only, so the golden dataset remains the release gate. Sampled answers are stored next to the items they cite, so deleting an item deletes them too.
+  \item \textbf{Synthetic monitoring.} In every source a canary document is created, restricted and deleted on a schedule, and the gateway is queried by an authorized and an unauthorized user. This measures freshness, permissions and deletion on the real path, through the real source APIs. It is the most direct proof that the system maintains itself.
+  \item \textbf{Metrics, logs and alerts.} Sync delay and completeness per source, errors per component, latency and cost per query. Every metric, the quality ones included, has a CloudWatch alarm that notifies the team.
+\end{itemize}
+
+\subsection{When something goes wrong}
+
+Where it can, the system reacts on its own: a late source is marked as stale in answers, a leak stops serving the source and pages the on-call engineer, and a drop in retrieval quality rolls back to the previous embeddings. Many problems come from content, such as outdated policies or contradictory copies, so they go to the data steward of the department.

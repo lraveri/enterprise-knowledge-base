@@ -1,0 +1,76 @@
+\section{Architecture}
+
+\subsection{Three kinds of knowledge, one database, one access point}
+
+The two use cases ask different questions, and no single way of accessing knowledge answers both well. Agents can therefore \emph{search} content, \emph{query} business data and \emph{explore} an entity graph, all through a single gateway and all stored in a single database.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{0.2\textwidth}L{0.3\textwidth}X@{}}
+  \toprule
+  Kind & Answers & Example \\
+  \midrule
+  Search content & What does the document say? & The parental leave policy for Italy \\
+  \addlinespace
+  Explore the graph & What is connected to what? & A customer asked for a feature, tracked by a development epic \\
+  \addlinespace
+  Query business data & How much, how many, with what trend? & The value of the deals of the customers who asked for that feature, or the story points completed last quarter \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+They are tied together by a stable identifier made of source, type and identifier in the source, for example \texttt{confluence:page:123456}. Every chunk, entity or figure leads back to the record it comes from, and citations, deletions and permissions rely on this.
+
+Two simpler alternatives were rejected. Search alone returns the most relevant results, not every matching record, and would leave the model to add up figures scattered in text, which models do badly. Querying every source live, with no copies, would respect permissions and freshness by construction, but quality and response times would depend on each source's search and on its rate limits, and nothing could be joined across departments.
+
+The three kinds of knowledge differ in how they are accessed, not in where they are kept. They all live in one PostgreSQL database (Amazon Aurora in production): chunks with their embeddings and full-text vectors, entities and relations, the business records and daily aggregates that agents need, permissions and the catalog. A ticket, for example, becomes passages of its description, a node linked to its epic and its customers, and a row with status and story points. An item and everything derived from it change in a single transaction, and one query can join content, relations and figures. A separate search cluster and a data warehouse were considered and set aside for now; the reasons are in the technology choices.
+
+\subsection{Components}
+
+The \emph{data plane} carries knowledge from the sources to the agents. The \emph{control plane} registers sources, owners, schemas, agents and policies, and checks that everything works. Figure~\ref{fig:architecture} shows both.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{0.26\textwidth}X@{}}
+  \toprule
+  Component & What it does \\
+  \midrule
+  Connectors & One per source: detect changes, download content and permissions, list records to find deletions. \\
+  Orchestrator & Schedules loads and checks, respects rate limits, remembers where it got to. \\
+  Raw copies & Versions of what each source returned, for reprocessing and rebuilding. \\
+  Change bus & Carries every change, deletion or permission change to whoever has to act. \\
+  Pipeline & Turns raw records into chunks, entities and relations. \\
+  Knowledge store & One PostgreSQL database: searchable content, entities and relations, business data, permissions and catalog. \\
+  Gateway & Single entry point for agents: authenticates, searches, checks permissions, cites, logs. \\
+  Catalog and observability & Registry of sources and agents, metrics, audit, quality tests and alerts. \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{From source to knowledge store}
+
+A connector learns about a change, saves what it receives in the raw copies and publishes the change on the bus. The pipeline processes it in seven steps: it extracts text and structure (with OCR for scans), normalizes to a common model, classifies sensitivity and personal data, enriches with language and scope of validity, links to entities, splits into chunks that follow the document's structure, and computes the embeddings.
+
+The embeddings are computed first; then the item, its permissions, its chunks and its links are written in one transaction, so an agent never sees new text with old permissions, or passages of a deleted document. Changes to permissions alone skip the pipeline and only replace the item's permission rows, so a revoked access takes effect without reprocessing content. Thanks to the raw copies, the knowledge store can be rebuilt without querying the sources again.
+
+\subsection{From question to answer}
+
+An employee asks how many days of parental leave they are entitled to.
+
+\begin{enumerate}
+  \item The agent calls the gateway with a token that identifies both the employee and the agent.
+  \item The gateway reads the employee's current groups and, from the graph, their country and contract type.
+  \item It searches the content by keywords and by meaning. The permission and validity filters are part of the same database query, so content that is not visible or not in force is never retrieved.
+  \item It ranks the results favoring the reference source and checks each one against the central policies. For sensitive data it also asks the source.
+  \item It returns the passages with sources, synchronization time and any warnings. The agent writes the answer.
+  \item The access is logged.
+\end{enumerate}
+
+\afterpage{\begin{landscape}
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+  \makebox[\linewidth]{\includegraphics[width=1.12\linewidth]{figures/architecture.pdf}}
+  \captionof{figure}{Components, data flow and transformations. Dashed lines are reprocessing, checks and configuration.}
+  \label{fig:architecture}
+\end{center}
+\vspace*{\fill}
+\end{landscape}}

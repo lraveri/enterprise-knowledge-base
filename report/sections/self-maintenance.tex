@@ -1,0 +1,51 @@
+\section{Self-maintenance}
+
+\subsection{Principles}
+
+Rebuilding everything at regular intervals cannot meet the delays at these volumes, and relying on notifications alone makes the error of a missed notification permanent. The system therefore applies changes one by one and checks them periodically.
+
+\begin{itemize}
+  \item \textbf{Repeating a change does no harm}: every write is tied to the item's version, so a duplicate or late event does not bring back an old state.
+  \item \textbf{Notifications give speed, reconciliation gives correctness.}
+  \item \textbf{Every derived piece of data leads back to its item}, so it can be updated and deleted.
+  \item \textbf{The raw copies make it possible to rebuild} any store.
+  \item \textbf{Large destructive changes are held back.}
+\end{itemize}
+
+\subsection{How changes propagate}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{0.27\textwidth}XL{0.2\textwidth}@{}}
+  \toprule
+  Change & What the system does & Within \\
+  \midrule
+  New or changed item & Runs the pipeline, then replaces the item and its chunks in one transaction & 15 min or 1 hour \\
+  \addlinespace
+  Metadata only & Updates the fields without recomputing embeddings & 15 min or 1 hour \\
+  \addlinespace
+  Item deleted & Deletes the item; chunks, entities and links go with it, then checks & 15 min or 24 hours \\
+  \addlinespace
+  Permissions or groups changed & Replaces the permission rows; chunks are not touched & 5 minutes \\
+  \addlinespace
+  Person leaving the company & Revokes tokens and identity & Immediately \\
+  \addlinespace
+  Erasure of personal data & Deletes copies, chunks, graph and log content about the person & 24 hours \\
+  \addlinespace
+  Incompatible structure & Sets the records aside, serves the last valid version, alerts & After the fix \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Holding back large destructive changes}
+
+A source can answer wrongly without failing, for example with an empty list after an error. Taken literally, that answer would delete almost everything. Before applying a synchronization the system therefore counts what it would destroy. Above 10\% of the source's items, cumulated over 24 hours, it deletes nothing until the owner confirms.
+
+Removing access and erasing personal data are never held back. Widening access in bulk is. The cost is that a genuine mass deletion waits for a person. No threshold at all was rejected because a single wrong answer would empty the knowledge base. Holding back every bulk change was rejected because it would block legitimate migrations.
+
+\subsection{Failures, deletions and model changes}
+
+\begin{itemize}
+  \item Every step retries with growing pauses. What keeps failing goes to a per-source queue, visible and replayable. If processing falls behind, bulk loads slow down first.
+  \item Everything derived from an item is deleted with it in the same transaction. After every deletion a check looks for leftovers in the database and the raw copies, and a weekly audit looks for orphans. The gateway keeps no content in cache.
+  \item When the embedding model or the way text is split changes, new embeddings are computed from the stored text next to the current ones, evaluated and switched on only if quality does not drop. The old ones stay available to roll back.
+\end{itemize}

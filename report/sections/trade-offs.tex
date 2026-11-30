@@ -1,0 +1,33 @@
+\section{Trade-offs}
+
+Every choice buys something and costs something. These are the main ones, with what is gained, what is given up and why it is worth it.
+
+\begin{itemize}[itemsep=0.5em]
+  \item \textbf{Copy or query live.} Documents and the business data agents need are copied; only sources whose permissions cannot be copied faithfully are queried live. Content needs heavy processing that cannot be repeated for every question, and figures must be added up and joined across departments, which needs the data in one place. What is given up is immediate freshness: copied data is as current as its last synchronization.
+
+  \item \textbf{One database or specialized stores.} Content, graph, business data, permissions and catalog all live in PostgreSQL. A search cluster such as OpenSearch ranks keywords better and is proven for vector search on hundreds of millions of passages; a warehouse handles analytics at a much larger scale. Each would be one more system to keep consistent with the others, back up, monitor and secure, for a team of 4--6 engineers. With one database an item changes in a single transaction and nothing has to be synchronized or repaired between stores. The choice favours speed at the start: in the first phase the team's effort goes into connectors, not into running several stores, and the volume that would need a specialized engine comes only at full scale. What is given up is the best engine for each workload, and the risk accepted is a later migration of search to OpenSearch if a benchmark shows that PostgreSQL is the limit.
+
+  \item \textbf{Copied permissions or checks at the source.} Permissions are copied and read by every search, and the source is asked only for sensitive data. Always asking the source would exceed its rate limits and the response times, while the copy alone would not guarantee the permissions valid at the moment the agent acts. The price is a delay of up to 5 minutes on ordinary content and some extra latency on questions that touch sensitive data.
+
+  \item \textbf{Freshness or cost.} Notifications, periodic polling and a daily reconciliation, with a different maximum delay for each type of change. What is given up is real time everywhere, which most sources do not support and most knowledge does not need. Where it is needed, a source can have a more frequent reconciliation, at its cost.
+
+  \item \textbf{Evidence or answers.} The gateway returns passages with citations, and the agent writes the answer. This way the system does not depend on one model, pays for one model call instead of two, and every agent receives the same citations. What is given up is a ready-made ``ask anything'' service, which each agent therefore has to build on top of the evidence.
+
+  \item \textbf{One model or one per department.} A small shared model, to which each department adds its own concepts under its own names. A clean global schema would be simpler to query, but it would be wrong for someone and hard to agree on and maintain across different departments.
+
+  \item \textbf{Enrichment with a model or fixed rules.} Source metadata and rules first, a language model only where needed, with a confidence threshold and a review. What is given up is richer metadata on everything, because every generated field can be wrong and is one more piece of data to delete when the source changes.
+
+  \item \textbf{Stored graph or links computed at every question.} The entity graph is stored and kept aligned. Computing it at every question would avoid one more store to synchronize and purge, but a link is often recorded on one side only, each hop would query a different source, and links found by a model cannot be recomputed at every question.
+
+  \item \textbf{Relational database or graph database.} The graph lives in Aurora PostgreSQL. What is given up is deep traversals and graph algorithms, which the expected questions, of one or two hops, do not need. In return there is one less system to run, and the team already knows it.
+
+  \item \textbf{Build or buy.} An owned platform, starting from the main sources. Control over the knowledge model, permissions and data location is kept, and questions that cross departments can be answered. What is given up is a product live in a few weeks and immediate coverage of the secondary sources.
+
+  \item \textbf{One region or two.} All data lives in a single European region. European personal data stays in the European Union by construction, the team runs a single deployment, and questions that cross departments never have to join data from different regions. What is given up is having data close to North American users, who pay about 100 milliseconds more, and resilience to the failure of an entire region: availability comes from several zones within the same region.
+
+  \item \textbf{Cache or no cache.} The gateway keeps no content in cache, because a cache could serve a document already deleted or a permission already revoked. What is given up is faster answers to repeated questions. The embedding of the question can still be cached, which gives most of the gain with no risk.
+
+  \item \textbf{Automation or protection.} Large deletions are held back until the owner confirms. What is given up is fully automatic maintenance in those cases, and some genuine deletions arrive late. Without this threshold, a single wrong answer from a source could empty the knowledge base.
+\end{itemize}
+
+The most expensive trade-off is building instead of buying, because it pushes back by months the moment agents can use the system.

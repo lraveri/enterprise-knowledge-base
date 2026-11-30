@@ -1,0 +1,31 @@
+\section{Agent access}
+
+\subsection{One gateway, few tools}
+
+Agents access the knowledge base only through the gateway, via MCP or HTTP, with a small set of typed tools: \texttt{search\_knowledge}, \texttt{get\_item}, \texttt{find\_entities}, \texttt{related}, \texttt{query\_metric} and \texttt{source\_status}. They are less flexible than a query language, but every call can be checked, limited and logged.
+
+The gateway returns \textbf{evidence, not answers}: passages with a citation, synchronization time and stale-data warnings. The agent writes the answer. This way the system does not depend on one model, does not pay for a second model call, and gives every agent the same citations.
+
+\subsection{Who is asking}
+
+Agents authenticate with OAuth 2.1 against the company's identity provider. An agent working for a person receives a delegated token that names both the person and the agent. Every agent is registered with an owner, a purpose and a scope. A single powerful account shared by all agents was rejected: the system would not know who is asking, and anyone could read through the agent what they cannot open directly.
+
+\subsection{Permissions at the moment of action}
+
+Copied permissions are fast but can be stale. Asking the source is current but slow and rate limited. The design combines the two in four steps.
+
+\begin{enumerate}
+  \item \textbf{Filter inside the search.} Permissions are stored once per item, as groups and users, in the same database as the chunks, and the search query joins them, so it reads them as they are at that moment. The gateway reads the user's current groups. A membership or permission change takes effect at the next question, with no chunk rewritten.
+  \item \textbf{Central policies before returning}: rules on sensitivity, region and agent purpose. Searches can run on read replicas, whose delay is normally well under a second; checks on sensitive data read from the main database.
+  \item \textbf{Check at the source} for confidential data or where permissions cannot be copied faithfully. It adds latency, so only in these cases.
+  \item \textbf{When in doubt, deny.} If a check is unavailable, the item is excluded and the answer says so.
+\end{enumerate}
+
+\subsection{Other protections}
+
+\begin{itemize}
+  \item Documents shared with ``anyone with the link'' stay visible only to their owner until the owner confirms, because indexing would make them findable by everyone.
+  \item Retrieved text is untrusted data: it is returned in separate fields, and passages that look like instructions are flagged. This reduces the risk of prompt injection but does not remove it.
+  \item Everything runs in the European region, so personal data does not leave the European Union. Personal data is masked according to the agent's purpose.
+  \item Each agent and user has a rate limit. Every call ends up in an immutable audit log, which keeps identifiers, not content.
+\end{itemize}
